@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local database
+data/
+*.mv.db
+*.trace.db
+
+# Environment
+.env
+.env.*
