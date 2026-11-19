@@ -1,6 +1,8 @@
 package com.homehub.shopping.web;
 
 import com.homehub.shopping.application.command.*;
+import com.homehub.shopping.application.strategy.*;
+import com.homehub.shopping.application.service.ShoppingInputService;
 import com.homehub.shopping.application.service.ShoppingListService;
 import com.homehub.shopping.web.dto.*;
 
@@ -16,12 +18,16 @@ public class ShoppingListController {
 
     private final ShoppingListService service;
     private final ShoppingCommandExecutor commandExecutor;
+    private final ShoppingInputService shoppingInputService;
 
     public ShoppingListController(
             ShoppingListService service,
-            ShoppingCommandExecutor commandExecutor) {
+            ShoppingCommandExecutor commandExecutor,
+            ShoppingInputService shoppingInputService) {
+
         this.service = service;
         this.commandExecutor = commandExecutor;
+        this.shoppingInputService = shoppingInputService;
     }
 
     @GetMapping
@@ -42,17 +48,50 @@ public class ShoppingListController {
     @ResponseStatus(HttpStatus.CREATED)
     public void addItem(
             @PathVariable Long listId,
-            @Valid @RequestBody
-            AddShoppingItemRequest request) {
+            @Valid @RequestBody AddShoppingItemRequest request) {
 
-        IShoppingCommand command = new AddShoppingItemCommand(
-                listId,
+        ShoppingItemDraft item = new ShoppingItemDraft(
                 request.name(),
                 request.quantity(),
                 request.unit()
         );
 
-        commandExecutor.execute(command);
+        shoppingInputService.addItems(
+                listId,
+                new ManualShoppingInput(List.of(item))
+        );
+    }
+
+    @PostMapping("/{listId}/items/batch")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void addItems(
+            @PathVariable Long listId,
+            @Valid @RequestBody AddShoppingItemsRequest request) {
+
+        List<ShoppingItemDraft> items = request.items().stream()
+                .map(item -> new ShoppingItemDraft(
+                        item.name(),
+                        item.quantity(),
+                        item.unit()
+                ))
+                .toList();
+
+        shoppingInputService.addItems(
+                listId,
+                new ManualShoppingInput(items)
+        );
+    }
+
+    @PostMapping("/{listId}/items/from-template")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void addFromTemplate(
+            @PathVariable Long listId,
+            @Valid @RequestBody AddShoppingTemplateRequest request) {
+
+        shoppingInputService.addItems(
+                listId,
+                new TemplateShoppingInput(request.template())
+        );
     }
 
     @PatchMapping("/{listId}/items/{itemId}/purchase")
