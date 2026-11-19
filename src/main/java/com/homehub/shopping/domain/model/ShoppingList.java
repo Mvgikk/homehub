@@ -1,8 +1,10 @@
 package com.homehub.shopping.domain.model;
 
+import com.homehub.shopping.application.exception.ShoppingResourceNotFoundException;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 public class ShoppingList {
@@ -41,6 +43,32 @@ public class ShoppingList {
         }
         items.add(item);
         item.assignTo(this);
+    }
+
+    public ShoppingItem findItem(Long itemId) {
+        return items.stream()
+                .filter(item -> Objects.equals(
+                        item.getId(), itemId
+                ))
+                .findFirst()
+                .orElseThrow(() ->
+                        new ShoppingResourceNotFoundException(
+                                "Item " + itemId +
+                                        " not found in shopping list " + this.id
+                        )
+                );
+    }
+
+    public void markItemAsPurchased(Long itemId) {
+        ShoppingItem item = findItem(itemId);
+        item.markAsPurchased();
+    }
+
+    public void removeItem(Long itemId) {
+        ShoppingItem item = findItem(itemId);
+
+        items.remove(item);
+        item.unassign();
     }
 
     public Long getId() {

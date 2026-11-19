@@ -1,12 +1,12 @@
 package com.homehub.shopping.application.service;
 
-import com.homehub.shopping.domain.model.*;
+import com.homehub.shopping.domain.model.ShoppingList;
 import com.homehub.shopping.domain.repository.ShoppingListRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.homehub.shopping.web.dto.ShoppingListResponse;
 
-import java.math.BigDecimal;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
@@ -20,8 +20,11 @@ public class ShoppingListService {
     }
 
     @Transactional
-    public ShoppingList createList(String name) {
-        return repository.save(new ShoppingList(name));
+    public ShoppingListResponse createList(String name) {
+        ShoppingList list =
+                repository.save(new ShoppingList(name));
+
+        return ShoppingListResponse.from(list);
     }
 
     @Transactional(readOnly = true)
@@ -29,25 +32,5 @@ public class ShoppingListService {
         return repository.findAll().stream()
                 .map(ShoppingListResponse::from)
                 .toList();
-    }
-
-    @Transactional
-    public void addItem(
-            Long listId,
-            String name,
-            BigDecimal quantity,
-            Unit unit) {
-
-        ShoppingList list = repository.findById(listId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Shopping list not found: " + listId
-                        )
-                );
-
-        ShoppingItem item =
-                new ShoppingItem(name, quantity, unit);
-
-        list.addItem(item);
     }
 }

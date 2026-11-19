@@ -69,6 +69,10 @@ public class ShoppingItem {
         this.shoppingList = list;
     }
 
+    void unassign() {
+        this.shoppingList = null;
+    }
+
     public void markAsPurchased() {
         this.status = ShoppingItemStatus.PURCHASED;
     }
