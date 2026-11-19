@@ -1,7 +1,9 @@
 package com.homehub.shopping.web;
 
+import com.homehub.shopping.application.command.*;
 import com.homehub.shopping.application.service.ShoppingListService;
 import com.homehub.shopping.web.dto.*;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +15,13 @@ import java.util.List;
 public class ShoppingListController {
 
     private final ShoppingListService service;
+    private final ShoppingCommandExecutor commandExecutor;
 
     public ShoppingListController(
-            ShoppingListService service) {
+            ShoppingListService service,
+            ShoppingCommandExecutor commandExecutor) {
         this.service = service;
+        this.commandExecutor = commandExecutor;
     }
 
     @GetMapping
@@ -30,9 +35,7 @@ public class ShoppingListController {
             @Valid @RequestBody
             CreateShoppingListRequest request) {
 
-        return ShoppingListResponse.from(
-                service.createList(request.name())
-        );
+        return service.createList(request.name());
     }
 
     @PostMapping("/{listId}/items")
@@ -42,11 +45,37 @@ public class ShoppingListController {
             @Valid @RequestBody
             AddShoppingItemRequest request) {
 
-        service.addItem(
+        IShoppingCommand command = new AddShoppingItemCommand(
                 listId,
                 request.name(),
                 request.quantity(),
                 request.unit()
         );
+
+        commandExecutor.execute(command);
+    }
+
+    @PatchMapping("/{listId}/items/{itemId}/purchase")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markAsPurchased(
+            @PathVariable Long listId,
+            @PathVariable Long itemId) {
+
+        IShoppingCommand command =
+                new MarkItemAsPurchasedCommand(listId, itemId);
+
+        commandExecutor.execute(command);
+    }
+
+    @DeleteMapping("/{listId}/items/{itemId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeItem(
+            @PathVariable Long listId,
+            @PathVariable Long itemId) {
+
+        IShoppingCommand command =
+                new RemoveShoppingItemCommand(listId, itemId);
+
+        commandExecutor.execute(command);
     }
 }
