@@ -21,7 +21,8 @@ public class ShoppingInputService {
         this.commandExecutor = commandExecutor;
     }
 
-    public void addItems(Long listId, ShoppingInput input) {
+    public List<ShoppingItemDraft> prepare(ShoppingInput input) {
+
         ShoppingInputStrategy strategy = strategies.stream()
                 .filter(s -> s.supports(input))
                 .findFirst()
@@ -31,7 +32,12 @@ public class ShoppingInputService {
                         )
                 );
 
-        List<ShoppingItemDraft> items = strategy.prepare(input);
+        return strategy.prepare(input);
+    }
+
+    public void addItems(Long listId, ShoppingInput input) {
+
+        List<ShoppingItemDraft> items = prepare(input);
 
         List<IShoppingCommand> commands = items.stream()
                 .map(item -> (IShoppingCommand)

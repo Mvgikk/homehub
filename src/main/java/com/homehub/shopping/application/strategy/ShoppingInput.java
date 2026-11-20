@@ -1,5 +1,7 @@
 package com.homehub.shopping.application.strategy;
 
 public sealed interface ShoppingInput
-        permits ManualShoppingInput, TemplateShoppingInput {
+        permits ManualShoppingInput,
+        TemplateShoppingInput,
+        NaturalLanguageShoppingInput {
 }
