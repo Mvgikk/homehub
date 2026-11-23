@@ -1,6 +1,6 @@
 package com.homehub.shopping.application.command;
 
-import com.homehub.shopping.application.exception.ShoppingResourceNotFoundException;
+import com.homehub.shopping.domain.exception.ShoppingResourceNotFoundException;
 import com.homehub.shopping.domain.model.ShoppingList;
 import com.homehub.shopping.domain.repository.ShoppingListRepository;
 

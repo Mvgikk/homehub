@@ -10,20 +10,20 @@ import java.util.List;
 @Service
 public class ShoppingInputService {
 
-    private final List<ShoppingInputStrategy> strategies;
-    private final ShoppingCommandExecutor commandExecutor;
+    private final List<ShoppingInputStrategy> shoppingInputStrategies;
+    private final ShoppingCommandExecutor shoppingCommandExecutor;
 
     public ShoppingInputService(
-            List<ShoppingInputStrategy> strategies,
-            ShoppingCommandExecutor commandExecutor) {
+            List<ShoppingInputStrategy> shoppingInputStrategies,
+            ShoppingCommandExecutor shoppingCommandExecutor) {
 
-        this.strategies = List.copyOf(strategies);
-        this.commandExecutor = commandExecutor;
+        this.shoppingInputStrategies = List.copyOf(shoppingInputStrategies);
+        this.shoppingCommandExecutor = shoppingCommandExecutor;
     }
 
     public List<ShoppingItemDraft> prepare(ShoppingInput input) {
 
-        ShoppingInputStrategy strategy = strategies.stream()
+        ShoppingInputStrategy strategy = shoppingInputStrategies.stream()
                 .filter(s -> s.supports(input))
                 .findFirst()
                 .orElseThrow(() ->
@@ -50,6 +50,6 @@ public class ShoppingInputService {
                 )
                 .toList();
 
-        commandExecutor.executeAll(commands);
+        shoppingCommandExecutor.executeAll(commands);
     }
 }

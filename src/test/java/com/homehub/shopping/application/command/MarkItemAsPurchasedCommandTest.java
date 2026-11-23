@@ -1,12 +1,11 @@
 package com.homehub.shopping.application.command;
 
-import com.homehub.shopping.application.exception.ShoppingResourceNotFoundException;
+import com.homehub.shopping.domain.exception.ShoppingResourceNotFoundException;
 import com.homehub.shopping.domain.model.*;
 import com.homehub.shopping.domain.repository.ShoppingListRepository;
 
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;

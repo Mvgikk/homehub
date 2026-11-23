@@ -1,4 +1,4 @@
-package com.homehub.shopping.application.exception;
+package com.homehub.shopping.domain.exception;
 
 public class ShoppingResourceNotFoundException
         extends RuntimeException {

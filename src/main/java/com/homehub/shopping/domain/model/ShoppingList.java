@@ -1,6 +1,6 @@
 package com.homehub.shopping.domain.model;
 
-import com.homehub.shopping.application.exception.ShoppingResourceNotFoundException;
+import com.homehub.shopping.domain.exception.ShoppingResourceNotFoundException;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
