@@ -1,27 +1,33 @@
 package com.homehub.shopping.application.command;
 
-import com.homehub.shopping.application.exception.ShoppingResourceNotFoundException;
-import com.homehub.shopping.domain.model.*;
-import com.homehub.shopping.domain.repository.ShoppingListRepository;
+import com.homehub.shopping.domain.model.ShoppingItem;
+import com.homehub.shopping.domain.model.ShoppingList;
+import com.homehub.shopping.domain.model.Unit;
 
 import java.math.BigDecimal;
 
-public record AddShoppingItemCommand(
-        Long listId,
-        String name,
-        BigDecimal quantity,
-        Unit unit
-) implements ShoppingCommand {
+public class AddShoppingItemCommand
+        extends AbstractExistingShoppingListCommand {
+
+    private final String name;
+    private final BigDecimal quantity;
+    private final Unit unit;
+
+    public AddShoppingItemCommand(
+            Long listId,
+            String name,
+            BigDecimal quantity,
+            Unit unit) {
+
+        super(listId);
+
+        this.name = name;
+        this.quantity = quantity;
+        this.unit = unit;
+    }
 
     @Override
-    public void execute(ShoppingListRepository repository) {
-
-        ShoppingList list = repository.findById(listId)
-                .orElseThrow(() ->
-                        new ShoppingResourceNotFoundException(
-                                "Shopping list not found: " + listId
-                        )
-                );
+    protected void executeOnList(ShoppingList shoppingList) {
 
         ShoppingItem item = new ShoppingItem(
                 name,
@@ -29,6 +35,6 @@ public record AddShoppingItemCommand(
                 unit
         );
 
-        list.addItem(item);
+        shoppingList.addItem(item);
     }
 }
