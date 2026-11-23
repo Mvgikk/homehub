@@ -7,7 +7,7 @@ import com.homehub.shopping.domain.repository.ShoppingListRepository;
 public record RemoveShoppingItemCommand(
         Long listId,
         Long itemId
-) implements IShoppingCommand {
+) implements ShoppingCommand {
 
     @Override
     public void execute(ShoppingListRepository repository) {

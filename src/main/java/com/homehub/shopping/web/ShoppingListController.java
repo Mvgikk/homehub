@@ -16,23 +16,23 @@ import java.util.List;
 @RequestMapping("/api/shopping-lists")
 public class ShoppingListController {
 
-    private final ShoppingListService service;
-    private final ShoppingCommandExecutor commandExecutor;
+    private final ShoppingListService shoppingListService;
+    private final ShoppingCommandExecutor shoppingCommandExecutor;
     private final ShoppingInputService shoppingInputService;
 
     public ShoppingListController(
-            ShoppingListService service,
-            ShoppingCommandExecutor commandExecutor,
+            ShoppingListService shoppingListService,
+            ShoppingCommandExecutor shoppingCommandExecutor,
             ShoppingInputService shoppingInputService) {
 
-        this.service = service;
-        this.commandExecutor = commandExecutor;
+        this.shoppingListService = shoppingListService;
+        this.shoppingCommandExecutor = shoppingCommandExecutor;
         this.shoppingInputService = shoppingInputService;
     }
 
     @GetMapping
     public List<ShoppingListResponse> getLists() {
-        return service.getAllLists();
+        return shoppingListService.getAllLists();
     }
 
     @PostMapping
@@ -41,7 +41,7 @@ public class ShoppingListController {
             @Valid @RequestBody
             CreateShoppingListRequest request) {
 
-        return service.createList(request.name());
+        return shoppingListService.createList(request.name());
     }
 
     @PostMapping("/{listId}/items")
@@ -100,10 +100,10 @@ public class ShoppingListController {
             @PathVariable Long listId,
             @PathVariable Long itemId) {
 
-        IShoppingCommand command =
+        ShoppingCommand command =
                 new MarkItemAsPurchasedCommand(listId, itemId);
 
-        commandExecutor.execute(command);
+        shoppingCommandExecutor.execute(command);
     }
 
     @DeleteMapping("/{listId}/items/{itemId}")
@@ -112,10 +112,10 @@ public class ShoppingListController {
             @PathVariable Long listId,
             @PathVariable Long itemId) {
 
-        IShoppingCommand command =
+        ShoppingCommand command =
                 new RemoveShoppingItemCommand(listId, itemId);
 
-        commandExecutor.execute(command);
+        shoppingCommandExecutor.execute(command);
     }
 
     @PostMapping("/{listId}/items/interpret")

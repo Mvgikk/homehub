@@ -39,8 +39,8 @@ public class ShoppingInputService {
 
         List<ShoppingItemDraft> items = prepare(input);
 
-        List<IShoppingCommand> commands = items.stream()
-                .map(item -> (IShoppingCommand)
+        List<ShoppingCommand> commands = items.stream()
+                .map(item -> (ShoppingCommand)
                         new AddShoppingItemCommand(
                                 listId,
                                 item.name(),

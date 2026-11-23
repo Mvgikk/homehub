@@ -11,7 +11,7 @@ public record AddShoppingItemCommand(
         String name,
         BigDecimal quantity,
         Unit unit
-) implements IShoppingCommand {
+) implements ShoppingCommand {
 
     @Override
     public void execute(ShoppingListRepository repository) {

@@ -18,15 +18,15 @@ public class ShoppingCommandExecutor {
     }
 
     @Transactional
-    public void execute(IShoppingCommand command) {
+    public void execute(ShoppingCommand command) {
         command.execute(repository);
     }
 
     @Transactional
     public void executeAll(
-            List<? extends IShoppingCommand> commands) {
+            List<? extends ShoppingCommand> commands) {
 
-        for (IShoppingCommand command : commands) {
+        for (ShoppingCommand command : commands) {
             command.execute(repository);
         }
     }
