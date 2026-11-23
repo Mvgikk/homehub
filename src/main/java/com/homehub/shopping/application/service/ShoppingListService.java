@@ -1,5 +1,6 @@
 package com.homehub.shopping.application.service;
 
+import com.homehub.shopping.application.exception.ShoppingResourceNotFoundException;
 import com.homehub.shopping.domain.model.ShoppingList;
 import com.homehub.shopping.domain.repository.ShoppingListRepository;
 import com.homehub.shopping.web.dto.ShoppingListResponse;
@@ -32,5 +33,17 @@ public class ShoppingListService {
         return repository.findAll().stream()
                 .map(ShoppingListResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ShoppingListResponse getList(Long listId) {
+        ShoppingList list = repository.findById(listId)
+                .orElseThrow(() ->
+                        new ShoppingResourceNotFoundException(
+                                "Shopping list not found: " + listId
+                        )
+                );
+
+        return ShoppingListResponse.from(list);
     }
 }
