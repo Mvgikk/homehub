@@ -117,14 +117,4 @@ public class ShoppingListController {
 
         shoppingCommandExecutor.execute(command);
     }
-
-    @PostMapping("/{listId}/items/interpret")
-    public List<ShoppingItemDraft> interpretText(
-            @PathVariable Long listId,
-            @Valid @RequestBody InterpretShoppingTextRequest request) {
-
-        return shoppingInputService.prepare(
-                new NaturalLanguageShoppingInput(request.message())
-        );
-    }
 }
