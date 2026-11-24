@@ -5,7 +5,6 @@ import com.homehub.assistant.application.factory.ShoppingIntentCommandFactory;
 import com.homehub.assistant.domain.ShoppingIntentType;
 import com.homehub.shopping.application.command.ShoppingCommand;
 import com.homehub.shopping.application.command.ShoppingCommandExecutor;
-import com.homehub.shopping.application.strategy.ShoppingItemDraft;
 
 import org.springframework.stereotype.Service;
 
@@ -31,30 +30,77 @@ public class ShoppingAssistantService {
         this.commandExecutor = commandExecutor;
     }
 
-    public ResolvedShoppingIntent interpret(
+    public ResolvedShoppingIntents interpret(
             Long listId,
             String message) {
 
-        ParsedShoppingIntent parsed =
+        ParsedShoppingIntents parsed =
                 intentService.recognize(message);
 
-        return resolver.resolve(listId, parsed);
+        List<ResolvedShoppingIntent> resolved =
+                parsed.intents().stream()
+                        .map(intent -> resolver.resolve(
+                                listId,
+                                intent
+                        ))
+                        .toList();
+
+        return new ResolvedShoppingIntents(resolved);
     }
 
     public void execute(
             Long listId,
-            ShoppingIntentType intent,
-            List<ShoppingItemDraft> items,
-            Long targetItemId) {
+            List<ExecutableShoppingIntent> intents) {
 
-        List<ShoppingCommand> commands =
-                commandFactory.createCommands(
-                        listId,
-                        intent,
-                        items,
-                        targetItemId
-                );
+        validateIntents(intents);
+
+        List<ShoppingCommand> commands = intents.stream()
+                .flatMap(intent ->
+                        commandFactory.createCommands(
+                                listId,
+                                intent.intent(),
+                                intent.items(),
+                                intent.targetItemId()
+                        ).stream()
+                )
+                .toList();
 
         commandExecutor.executeAll(commands);
+    }
+
+    private void validateIntents(
+            List<ExecutableShoppingIntent> intents) {
+
+        if (intents == null ||
+                intents.isEmpty() ||
+                intents.size() > 20) {
+
+            throw new IllegalArgumentException(
+                    "Between 1 and 20 intents are required"
+            );
+        }
+
+        int totalItems = 0;
+
+        for (ExecutableShoppingIntent intent : intents) {
+
+            if (intent == null || intent.intent() == null) {
+                throw new IllegalArgumentException(
+                        "Invalid shopping intent"
+                );
+            }
+
+            if (intent.intent() == ShoppingIntentType.ADD_ITEMS
+                    && intent.items() != null) {
+
+                totalItems += intent.items().size();
+            }
+        }
+
+        if (totalItems > 50) {
+            throw new IllegalArgumentException(
+                    "Cannot add more than 50 items at once"
+            );
+        }
     }
 }
