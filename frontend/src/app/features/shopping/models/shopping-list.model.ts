@@ -24,3 +24,8 @@ export interface ShoppingList {
   name: string;
   items: ShoppingItem[];
 }
+export interface AddShoppingItemRequest {
+  name: string;
+  quantity: number;
+  unit: Unit;
+}

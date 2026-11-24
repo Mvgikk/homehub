@@ -167,6 +167,93 @@
   border-radius: 8px;
 }
 
+.add-item-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  margin-top: 32px;
+  padding: 20px;
+
+  background: #f4f6f4;
+  border: 1px solid #e0e7e2;
+  border-radius: 12px;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.item-form-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px 100px;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #52675a;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+
+    background: white;
+    border: 1px solid #d5ded7;
+    border-radius: 8px;
+
+    &:focus {
+      outline: 2px solid #4c9264;
+      outline-offset: 1px;
+    }
+  }
+}
+
+.delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #b45353;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #fce8e8;
+    color: #991b1b;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.shopping-item input[type='checkbox'] {
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
 @media (max-width: 768px) {
   .shopping-layout {
     grid-template-columns: 1fr;
@@ -174,6 +261,20 @@
 
   .sidebar,
   .content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .item-form-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .product-field {
+    grid-column: 1 / -1;
+  }
+
+  .add-item-form {
     padding: 16px;
   }
 }

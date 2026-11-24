@@ -32,6 +32,22 @@ export class ShoppingLists implements OnInit {
 
   newListName = '';
 
+  readonly addingItem = signal(false);
+  readonly updatingItem = signal(false);
+
+  newItemName = '';
+  newItemQuantity = 1;
+  newItemUnit: Unit = 'PIECE';
+
+  readonly units: Unit[] = [
+    'PIECE',
+    'GRAM',
+    'KILOGRAM',
+    'MILLILITER',
+    'LITER',
+    'PACKAGE'
+  ];
+
   readonly selectedList = computed(() =>
     this.shoppingLists().find(
       list => list.id === this.selectedListId()
@@ -124,5 +140,91 @@ export class ShoppingLists implements OnInit {
           );
         }
       });
+  }
+
+  //TODO: Refactor to not load all lists after each item operation, but only update the specific list in the signal.
+  
+  addItem(): void {
+    const listId = this.selectedListId();
+    const name = this.newItemName.trim();
+    const quantity = this.newItemQuantity;
+
+    if (
+      listId === null ||
+      !name ||
+      !Number.isFinite(quantity) ||
+      quantity <= 0 ||
+      this.addingItem()
+    ) {
+      return;
+    }
+
+    this.addingItem.set(true);
+    this.error.set(null);
+
+    this.shoppingListService.addItem(listId, {
+      name,
+      quantity,
+      unit: this.newItemUnit
+    })
+      .pipe(finalize(() => this.addingItem.set(false)))
+      .subscribe({
+        next: () => {
+          this.newItemName = '';
+          this.newItemQuantity = 1;
+          this.newItemUnit = 'PIECE';
+
+          this.loadLists();
+        },
+        error: () => {
+          this.error.set('Could not add shopping item.');
+        }
+      });
+  }
+
+  markItemAsPurchased(itemId: number): void {
+    const listId = this.selectedListId();
+
+    if (listId === null || this.updatingItem()) {
+      return;
+    }
+
+    this.updatingItem.set(true);
+    this.error.set(null);
+
+    this.shoppingListService
+      .markItemAsPurchased(listId, itemId)
+      .pipe(finalize(() => this.updatingItem.set(false)))
+      .subscribe({
+        next: () => {
+          this.loadLists();
+        },
+        error: () => {
+          this.error.set('Could not update shopping item.');
+        }
+      });
+  }
+
+  removeItem(itemId: number): void {
+    const listId = this.selectedListId();
+
+    if (listId === null || this.updatingItem()) {
+      return;
+    }
+
+    this.updatingItem.set(true);
+    this.error.set(null);
+
+    this.shoppingListService
+      .removeItem(listId, itemId)
+      .pipe(finalize(() => this.updatingItem.set(false)))
+      .subscribe({
+        next: () => {
+          this.loadLists();
+        },
+        error: () => {
+          this.error.set('Could not remove shopping item.');
+        }
+    });
   }
 }
