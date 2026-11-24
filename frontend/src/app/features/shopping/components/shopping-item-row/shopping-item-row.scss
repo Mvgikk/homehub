@@ -1,0 +1,66 @@
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 4px;
+  border-bottom: 1px solid #edf0ed;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: #327c4d;
+  }
+
+  .item-name {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .item-quantity {
+    color: #78867c;
+    white-space: nowrap;
+  }
+
+  &.purchased .item-name {
+    color: #859087;
+    text-decoration: line-through;
+  }
+}
+
+.delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #b45353;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #fce8e8;
+    color: #991b1b;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.shopping-item input[type='checkbox'] {
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+:host {
+  display: block;
+}

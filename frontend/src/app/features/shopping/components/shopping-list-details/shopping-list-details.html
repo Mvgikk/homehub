@@ -1,0 +1,60 @@
+<section class="content">
+
+  @if (shoppingList(); as list) {
+
+    <div class="list-header">
+
+      <h1>{{ list.name }}</h1>
+
+      <p class="muted">
+        {{ purchasedCount() }} of
+        {{ list.items.length }} items purchased
+      </p>
+
+      <div class="progress-bar">
+        <div
+          class="progress-value"
+          [style.width.%]="progress()"
+        ></div>
+      </div>
+
+    </div>
+
+    <div class="shopping-items">
+
+      @for (item of list.items; track item.id) {
+
+        <app-shopping-item-row
+          [item]="item"
+          [disabled]="updatingItem() || addingItem() || loading()"
+          (itemPurchased)="itemPurchased.emit($event)"
+          (itemRemoved)="itemRemoved.emit($event)"
+        />
+
+      } @empty {
+
+        <div class="empty-state">
+          <h3>This list is empty</h3>
+          <p>Add your first shopping item.</p>
+        </div>
+
+      }
+
+    </div>
+
+    <app-add-shopping-item-form
+      [adding]="addingItem()"
+      [disabled]="loading() || updatingItem()"
+      (itemAdded)="itemAdded.emit($event)"
+    />
+
+  } @else {
+
+    <div class="empty-state">
+      <h2>No list selected</h2>
+      <p>Select or create a shopping list.</p>
+    </div>
+
+  }
+
+</section>

@@ -1,0 +1,54 @@
+<aside class="sidebar">
+
+  <h2>Shopping lists</h2>
+
+  @if (loading()) {
+    <p class="muted">Loading lists...</p>
+  }
+
+  <div class="list-navigation">
+
+    @for (list of shoppingLists(); track list.id) {
+
+      <button
+        type="button"
+        class="list-button"
+        [class.active]="list.id === selectedListId()"
+        (click)="selectList(list.id)"
+      >
+        <strong>{{ list.name }}</strong>
+        <span>{{ list.items.length }} items</span>
+      </button>
+
+    } @empty {
+
+      @if (!loading()) {
+        <p class="muted">No shopping lists yet.</p>
+      }
+
+    }
+
+  </div>
+
+  <form
+    class="create-list-form"
+    (ngSubmit)="createList()"
+  >
+    <input
+      type="text"
+      name="listName"
+      placeholder="New list name"
+      [(ngModel)]="newListName"
+      required
+    />
+
+    <button
+      type="submit"
+      class="primary-button"
+      [disabled]="!newListName.trim() || creating() || loading()"
+    >
+      {{ creating() ? 'Creating...' : '+ Create list' }}
+    </button>
+  </form>
+
+</aside>

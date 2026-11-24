@@ -6,211 +6,23 @@
 
 <div class="shopping-layout">
 
-  <aside class="sidebar">
+  <app-shopping-list-sidebar
+    [shoppingLists]="shoppingLists()"
+    [selectedListId]="selectedListId()"
+    [loading]="loading()"
+    [creating]="creating()"
+    (listSelected)="selectList($event)"
+    (listCreated)="createList($event)"
+  />
 
-    <h2>Shopping lists</h2>
-
-    @if (loading()) {
-      <p class="muted">Loading lists...</p>
-    }
-
-    <div class="list-navigation">
-
-      @for (list of shoppingLists(); track list.id) {
-
-        <button
-          type="button"
-          class="list-button"
-          [class.active]="list.id === selectedListId()"
-          (click)="selectList(list.id)"
-        >
-          <strong>{{ list.name }}</strong>
-          <span>{{ list.items.length }} items</span>
-        </button>
-
-      } @empty {
-
-        @if (!loading()) {
-          <p class="muted">No shopping lists yet.</p>
-        }
-
-      }
-
-    </div>
-
-    <form
-      class="create-list-form"
-      (ngSubmit)="createList()"
-    >
-      <input
-        type="text"
-        name="listName"
-        placeholder="New list name"
-        [(ngModel)]="newListName"
-        required
-      />
-
-      <button
-        type="submit"
-        class="primary-button"
-        [disabled]="!newListName.trim() || creating()"
-      >
-        {{ creating() ? 'Creating...' : '+ Create list' }}
-      </button>
-    </form>
-
-  </aside>
-
-  <section class="content">
-
-    @if (selectedList(); as list) {
-
-      <div class="list-header">
-        <h1>{{ list.name }}</h1>
-
-        <p class="muted">
-          {{ purchasedCount() }} of
-          {{ list.items.length }} items purchased
-        </p>
-
-        <div class="progress-bar">
-          <div
-            class="progress-value"
-            [style.width.%]="progress()"
-          ></div>
-        </div>
-      </div>
-
-      <div class="shopping-items">
-
-        @for (item of list.items; track item.id) {
-
-          <div
-            class="shopping-item"
-            [class.purchased]="item.status === 'PURCHASED'"
-          >
-            <input
-              type="checkbox"
-              [checked]="item.status === 'PURCHASED'"
-              [disabled]="
-                item.status !== 'PENDING' ||
-                updatingItem() ||
-                loading()
-              "
-              [attr.aria-label]="item.name + ' purchase status'"
-              (change)="markItemAsPurchased(item.id)"
-            />
-
-            <span class="item-name">
-              {{ item.name }}
-            </span>
-
-            <span class="item-quantity">
-              {{ item.quantity }}
-              {{ unitLabels[item.unit] }}
-            </span>
-
-            <button
-              type="button"
-              class="delete-button"
-              [disabled]="updatingItem() || loading()"
-              (click)="removeItem(item.id)"
-              [attr.aria-label]="'Remove ' + item.name"
-              title="Remove item"
-            >
-              &#10005;
-            </button>
-
-          </div>
-
-        } @empty {
-
-          <div class="empty-state">
-            <h3>This list is empty</h3>
-            <p>Add your first shopping item.</p>
-          </div>
-
-        }
-
-      </div>
-
-      <form
-        class="add-item-form"
-        (ngSubmit)="addItem()"
-      >
-        <h3>Add shopping item</h3>
-
-        <div class="item-form-fields">
-
-          <div class="form-field product-field">
-            <label for="itemName">Product name</label>
-
-            <input
-              id="itemName"
-              name="itemName"
-              type="text"
-              placeholder="e.g. Milk"
-              [(ngModel)]="newItemName"
-              required
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="itemQuantity">Quantity</label>
-
-            <input
-              id="itemQuantity"
-              name="itemQuantity"
-              type="number"
-              min="0.001"
-              step="any"
-              [(ngModel)]="newItemQuantity"
-              required
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="itemUnit">Unit</label>
-
-            <select
-              id="itemUnit"
-              name="itemUnit"
-              [(ngModel)]="newItemUnit"
-            >
-              @for (unit of units; track unit) {
-                <option [value]="unit">
-                  {{ unitLabels[unit] }}
-                </option>
-              }
-            </select>
-          </div>
-
-        </div>
-
-        <button
-          type="submit"
-          class="primary-button"
-          [disabled]="
-            !newItemName.trim() ||
-            !(newItemQuantity > 0) ||
-            addingItem() ||
-            loading()
-          "
-        >
-          {{ addingItem() ? 'Adding...' : '+ Add item' }}
-        </button>
-
-      </form>
-
-    } @else {
-
-      <div class="empty-state">
-        <h2>No list selected</h2>
-        <p>Select or create a shopping list.</p>
-      </div>
-
-    }
-
-  </section>
+  <app-shopping-list-details
+    [shoppingList]="selectedList()"
+    [loading]="loading()"
+    [addingItem]="addingItem()"
+    [updatingItem]="updatingItem()"
+    (itemAdded)="addItem($event)"
+    (itemPurchased)="markItemAsPurchased($event)"
+    (itemRemoved)="removeItem($event)"
+  />
 
 </div>

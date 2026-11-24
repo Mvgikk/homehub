@@ -1,0 +1,59 @@
+.content {
+  min-height: 420px;
+}
+
+.list-header {
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+  }
+}
+
+.muted {
+  color: #78867c;
+  font-size: 14px;
+}
+
+.progress-bar {
+  height: 8px;
+  margin-top: 16px;
+  background: #e6eee8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-value {
+  height: 100%;
+  background: #4c9264;
+  transition: width 0.3s ease;
+}
+
+
+
+.empty-state {
+  padding: 60px 16px;
+  text-align: center;
+  color: #78867c;
+}
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.content {
+  min-height: 420px;
+  background: white;
+  border: 1px solid #e0e7e2;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+
+@media (max-width: 768px) {
+  .content {
+    padding: 16px;
+  }
+}

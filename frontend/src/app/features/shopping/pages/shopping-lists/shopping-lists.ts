@@ -6,15 +6,24 @@ import {
   signal
 } from '@angular/core';
 
-import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
-import { ShoppingList, Unit } from '../../models/shopping-list.model';
+import {
+  ShoppingList,
+  AddShoppingItemRequest
+} from '../../models/shopping-list.model';
+
 import { ShoppingListService } from '../../services/shopping-list.service';
+
+import { ShoppingListSidebar } from '../../components/shopping-list-sidebar/shopping-list-sidebar';
+import { ShoppingListDetails } from '../../components/shopping-list-details/shopping-list-details';
 
 @Component({
   selector: 'app-shopping-lists',
-  imports: [FormsModule],
+  imports: [
+    ShoppingListSidebar,
+    ShoppingListDetails
+  ],
   templateUrl: './shopping-lists.html',
   styleUrl: './shopping-lists.scss'
 })
@@ -28,54 +37,16 @@ export class ShoppingLists implements OnInit {
 
   readonly loading = signal(false);
   readonly creating = signal(false);
-  readonly error = signal<string | null>(null);
-
-  newListName = '';
-
   readonly addingItem = signal(false);
   readonly updatingItem = signal(false);
 
-  newItemName = '';
-  newItemQuantity = 1;
-  newItemUnit: Unit = 'PIECE';
-
-  readonly units: Unit[] = [
-    'PIECE',
-    'GRAM',
-    'KILOGRAM',
-    'MILLILITER',
-    'LITER',
-    'PACKAGE'
-  ];
+  readonly error = signal<string | null>(null);
 
   readonly selectedList = computed(() =>
     this.shoppingLists().find(
       list => list.id === this.selectedListId()
     ) ?? null
   );
-
-  readonly purchasedCount = computed(() =>
-    this.selectedList()?.items.filter(
-      item => item.status === 'PURCHASED'
-    ).length ?? 0
-  );
-
-  readonly progress = computed(() => {
-    const total = this.selectedList()?.items.length ?? 0;
-
-    return total === 0
-      ? 0
-      : this.purchasedCount() / total * 100;
-  });
-
-  readonly unitLabels: Record<Unit, string> = {
-    PIECE: 'szt.',
-    GRAM: 'g',
-    KILOGRAM: 'kg',
-    MILLILITER: 'ml',
-    LITER: 'l',
-    PACKAGE: 'opak.'
-  };
 
   ngOnInit(): void {
     this.loadLists();
@@ -102,9 +73,7 @@ export class ShoppingLists implements OnInit {
           }
         },
         error: () => {
-          this.error.set(
-            'Could not load shopping lists.'
-          );
+          this.error.set('Could not load shopping lists.');
         }
       });
   }
@@ -113,10 +82,8 @@ export class ShoppingLists implements OnInit {
     this.selectedListId.set(id);
   }
 
-  createList(): void {
-    const name = this.newListName.trim();
-
-    if (!name || this.creating()) {
+  createList(name: string): void {
+    if (!name.trim() || this.creating() || this.loading()) {
       return;
     }
 
@@ -132,29 +99,21 @@ export class ShoppingLists implements OnInit {
           );
 
           this.selectedListId.set(list.id);
-          this.newListName = '';
         },
         error: () => {
-          this.error.set(
-            'Could not create shopping list.'
-          );
+          this.error.set('Could not create shopping list.');
         }
       });
   }
 
-  //TODO: Refactor to not load all lists after each item operation, but only update the specific list in the signal.
-  
-  addItem(): void {
+  addItem(request: AddShoppingItemRequest): void {
     const listId = this.selectedListId();
-    const name = this.newItemName.trim();
-    const quantity = this.newItemQuantity;
 
     if (
       listId === null ||
-      !name ||
-      !Number.isFinite(quantity) ||
-      quantity <= 0 ||
-      this.addingItem()
+      this.addingItem() ||
+      this.updatingItem() ||
+      this.loading()
     ) {
       return;
     }
@@ -162,18 +121,10 @@ export class ShoppingLists implements OnInit {
     this.addingItem.set(true);
     this.error.set(null);
 
-    this.shoppingListService.addItem(listId, {
-      name,
-      quantity,
-      unit: this.newItemUnit
-    })
+    this.shoppingListService.addItem(listId, request)
       .pipe(finalize(() => this.addingItem.set(false)))
       .subscribe({
         next: () => {
-          this.newItemName = '';
-          this.newItemQuantity = 1;
-          this.newItemUnit = 'PIECE';
-
           this.loadLists();
         },
         error: () => {
@@ -185,7 +136,12 @@ export class ShoppingLists implements OnInit {
   markItemAsPurchased(itemId: number): void {
     const listId = this.selectedListId();
 
-    if (listId === null || this.updatingItem()) {
+    if (
+      listId === null ||
+      this.updatingItem() ||
+      this.addingItem() ||
+      this.loading()
+    ) {
       return;
     }
 
@@ -208,7 +164,12 @@ export class ShoppingLists implements OnInit {
   removeItem(itemId: number): void {
     const listId = this.selectedListId();
 
-    if (listId === null || this.updatingItem()) {
+    if (
+      listId === null ||
+      this.updatingItem() ||
+      this.addingItem() ||
+      this.loading()
+    ) {
       return;
     }
 
@@ -225,6 +186,6 @@ export class ShoppingLists implements OnInit {
         error: () => {
           this.error.set('Could not remove shopping item.');
         }
-    });
+      });
   }
 }

@@ -1,0 +1,68 @@
+<form
+  class="add-item-form"
+  (ngSubmit)="addItem()"
+>
+  <h3>Add shopping item</h3>
+
+  <div class="item-form-fields">
+
+    <div class="form-field product-field">
+      <label for="itemName">Product name</label>
+
+      <input
+        id="itemName"
+        name="itemName"
+        type="text"
+        placeholder="e.g. Milk"
+        [(ngModel)]="name"
+        required
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="itemQuantity">Quantity</label>
+
+      <input
+        id="itemQuantity"
+        name="itemQuantity"
+        type="number"
+        min="0.001"
+        step="any"
+        [(ngModel)]="quantity"
+        required
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="itemUnit">Unit</label>
+
+      <select
+        id="itemUnit"
+        name="itemUnit"
+        [(ngModel)]="unit"
+      >
+        @for (unit of units; track unit) {
+          <option [value]="unit">
+            {{ unitLabels[unit] }}
+          </option>
+        }
+      </select>
+    </div>
+
+  </div>
+
+  <button
+    type="submit"
+    class="primary-button"
+    [disabled]="
+      !name.trim() ||
+      quantity === null ||
+      quantity <= 0 ||
+      adding() ||
+      disabled()
+    "
+  >
+    {{ adding() ? 'Adding...' : '+ Add item' }}
+  </button>
+
+</form>

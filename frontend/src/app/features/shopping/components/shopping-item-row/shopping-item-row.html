@@ -1,0 +1,32 @@
+<div
+  class="shopping-item"
+  [class.purchased]="item().status === 'PURCHASED'"
+>
+  <input
+    type="checkbox"
+    [checked]="item().status === 'PURCHASED'"
+    [disabled]="item().status !== 'PENDING' || disabled()"
+    [attr.aria-label]="item().name + ' purchase status'"
+    (click)="$event.preventDefault(); markAsPurchased()"
+  />
+
+  <span class="item-name">
+    {{ item().name }}
+  </span>
+
+  <span class="item-quantity">
+    {{ item().quantity }}
+    {{ unitLabels[item().unit] }}
+  </span>
+
+  <button
+    type="button"
+    class="delete-button"
+    [disabled]="disabled()"
+    (click)="removeItem()"
+    [attr.aria-label]="'Remove ' + item().name"
+    title="Remove item"
+  >
+    &#10005;
+  </button>
+</div>
