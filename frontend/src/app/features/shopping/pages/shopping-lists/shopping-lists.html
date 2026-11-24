@@ -1,0 +1,131 @@
+@if (error(); as message) {
+  <div class="error-message">
+    {{ message }}
+  </div>
+}
+
+<div class="shopping-layout">
+
+  <aside class="sidebar">
+
+    <h2>Shopping lists</h2>
+
+    @if (loading()) {
+      <p class="muted">Loading lists...</p>
+    }
+
+    <div class="list-navigation">
+
+      @for (list of shoppingLists(); track list.id) {
+
+        <button
+          type="button"
+          class="list-button"
+          [class.active]="list.id === selectedListId()"
+          (click)="selectList(list.id)"
+        >
+          <strong>{{ list.name }}</strong>
+          <span>{{ list.items.length }} items</span>
+        </button>
+
+      } @empty {
+
+        @if (!loading()) {
+          <p class="muted">No shopping lists yet.</p>
+        }
+
+      }
+
+    </div>
+
+    <form
+      class="create-list-form"
+      (ngSubmit)="createList()"
+    >
+      <input
+        type="text"
+        name="listName"
+        placeholder="New list name"
+        [(ngModel)]="newListName"
+        required
+      />
+
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="!newListName.trim() || creating()"
+      >
+        {{ creating() ? 'Creating...' : '+ Create list' }}
+      </button>
+    </form>
+
+  </aside>
+
+  <section class="content">
+
+    @if (selectedList(); as list) {
+
+      <div class="list-header">
+        <h1>{{ list.name }}</h1>
+
+        <p class="muted">
+          {{ purchasedCount() }} of
+          {{ list.items.length }} items purchased
+        </p>
+
+        <div class="progress-bar">
+          <div
+            class="progress-value"
+            [style.width.%]="progress()"
+          ></div>
+        </div>
+      </div>
+
+      <div class="shopping-items">
+
+        @for (item of list.items; track item.id) {
+
+          <div
+            class="shopping-item"
+            [class.purchased]="item.status === 'PURCHASED'"
+          >
+            <input
+              type="checkbox"
+              [checked]="item.status === 'PURCHASED'"
+              [attr.aria-label]="item.name + ' purchase status'"
+              disabled
+            />
+
+            <span class="item-name">
+              {{ item.name }}
+            </span>
+
+            <span class="item-quantity">
+              {{ item.quantity }}
+              {{ unitLabels[item.unit] }}
+            </span>
+          </div>
+
+        } @empty {
+
+          <div class="empty-state">
+            <h3>This list is empty</h3>
+            <p>Add your first shopping item.</p>
+          </div>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+        <h2>No list selected</h2>
+        <p>Select or create a shopping list.</p>
+      </div>
+
+    }
+
+  </section>
+
+</div>
