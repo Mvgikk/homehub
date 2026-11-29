@@ -47,6 +47,13 @@
       [disabled]="loading() || updatingItem()"
       (itemAdded)="itemAdded.emit($event)"
     />
+    
+    <app-shopping-assistant
+      [listId]="list.id"
+      [shoppingItems]="list.items"
+      [disabled]="loading() || addingItem() || updatingItem()"
+      (actionsExecuted)="assistantActionsExecuted.emit()"
+    />
 
   } @else {
 

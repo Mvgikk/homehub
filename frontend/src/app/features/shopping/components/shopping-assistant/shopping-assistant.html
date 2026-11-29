@@ -1,0 +1,203 @@
+<section class="assistant">
+
+  <div class="assistant-header">
+    <h3>Shopping Assistant</h3>
+    <p class="muted">
+      Manage your shopping list using natural language.
+    </p>
+  </div>
+
+  <form
+    class="assistant-form"
+    (ngSubmit)="interpret()"
+  >
+    <textarea
+      name="message"
+      rows="3"
+      placeholder="e.g. Add milk, remove tomatoes and mark bread as purchased..."
+      [ngModel]="message()"
+      (ngModelChange)="message.set($event)"
+      [disabled]="busy() || disabled()"
+      required
+    ></textarea>
+
+    <button
+      type="submit"
+      class="primary-button"
+      [disabled]="!message().trim() || busy() || disabled()"
+    >
+      {{ interpreting() ? 'Interpreting...' : 'Interpret message' }}
+    </button>
+  </form>
+
+  @if (interpreting()) {
+    <div class="loading-state">
+      <span class="spinner"></span>
+      <span>Analyzing your message...</span>
+    </div>
+  }
+
+  @if (error(); as errorMessage) {
+    <div class="assistant-error" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (success(); as successMessage) {
+    <div class="assistant-success" role="status">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (results().length > 0) {
+
+    <div class="assistant-results">
+
+      <h4>Interpretation results</h4>
+
+      @for (result of results(); track $index) {
+
+        <div
+          class="intent-card"
+          [class.selected]="result.selected"
+          [class.clarification]="
+            result.intent.intent === 'CLARIFICATION'
+          "
+        >
+
+          <div class="intent-header">
+
+            @if (isExecutable(result.intent)) {
+
+              <input
+                type="checkbox"
+                [checked]="result.selected"
+                [disabled]="busy() || disabled()"
+                [attr.aria-label]="
+                  'Select ' + intentLabels[result.intent.intent]
+                "
+                (change)="toggleSelection($index)"
+              />
+
+            }
+
+            <strong>
+              {{ intentLabels[result.intent.intent] }}
+            </strong>
+
+          </div>
+
+          @if (result.intent.message) {
+            <p class="intent-message">
+              {{ result.intent.message }}
+            </p>
+          }
+
+          @switch (result.intent.intent) {
+
+            @case ('ADD_ITEMS') {
+
+              <div class="intent-items">
+
+                @for (item of result.intent.items ?? []; track $index) {
+
+                  <div class="preview-item">
+                    <span>{{ item.name }}</span>
+
+                    <span class="muted">
+                      {{ item.quantity }}
+                      {{ unitLabels[item.unit] }}
+                    </span>
+                  </div>
+
+                }
+
+              </div>
+            }
+
+            @case ('REMOVE_ITEM') {
+
+              <div class="target-item remove">
+                {{ getTargetItemName(result.intent.targetItemId) }}
+              </div>
+
+            }
+
+            @case ('MARK_AS_PURCHASED') {
+
+              <div class="target-item purchased">
+                {{ getTargetItemName(result.intent.targetItemId) }}
+              </div>
+
+            }
+
+            @case ('GET_PENDING_ITEMS') {
+
+              <p class="muted">
+                List state before executing proposed actions:
+              </p>
+
+              <div class="intent-items">
+
+                @for (item of result.intent.pendingItems ?? []; track item.id) {
+
+                  <div class="preview-item">
+                    <span>{{ item.name }}</span>
+
+                    <span class="muted">
+                      {{ item.quantity }}
+                      {{ unitLabels[item.unit] }}
+                    </span>
+                  </div>
+
+                } @empty {
+
+                  <p class="muted">
+                    No pending items.
+                  </p>
+
+                }
+
+              </div>
+            }
+
+          }
+
+        </div>
+
+      }
+
+      <div class="assistant-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="busy()"
+          (click)="clearResults()"
+        >
+          Clear results
+        </button>
+
+        @if (selectedCount() > 0) {
+
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="busy() || disabled()"
+            (click)="execute()"
+          >
+            {{ executing()
+              ? 'Executing...'
+              : 'Confirm ' + selectedCount() + ' actions'
+            }}
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+</section>

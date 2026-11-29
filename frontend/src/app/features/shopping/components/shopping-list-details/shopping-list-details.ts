@@ -12,12 +12,14 @@ import {
 
 import { ShoppingItemRow } from '../shopping-item-row/shopping-item-row';
 import { AddShoppingItemForm } from '../add-shopping-item-form/add-shopping-item-form';
+import { ShoppingAssistant } from '../shopping-assistant/shopping-assistant';
 
 @Component({
   selector: 'app-shopping-list-details',
   imports: [
     ShoppingItemRow,
-    AddShoppingItemForm
+    AddShoppingItemForm,
+    ShoppingAssistant
   ],
   templateUrl: './shopping-list-details.html',
   styleUrl: './shopping-list-details.scss'
@@ -33,6 +35,7 @@ export class ShoppingListDetails {
   readonly itemAdded = output<AddShoppingItemRequest>();
   readonly itemPurchased = output<number>();
   readonly itemRemoved = output<number>();
+  readonly assistantActionsExecuted = output<void>();
 
   readonly purchasedCount = computed(() =>
     this.shoppingList()?.items.filter(
