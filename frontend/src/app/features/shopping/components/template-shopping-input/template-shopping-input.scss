@@ -1,0 +1,85 @@
+:host {
+  display: block;
+}
+
+.template-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  margin-top: 24px;
+  padding: 20px;
+
+  background: #f4f6f4;
+  border: 1px solid #e0e7e2;
+  border-radius: 12px;
+}
+
+.template-header {
+  h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.template-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.template-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  padding: 16px;
+
+  background: white;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+
+  color: #24382b;
+  text-align: left;
+  cursor: pointer;
+
+  span {
+    color: #68796d;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &:hover:not(:disabled) {
+    background: #edf4ef;
+  }
+
+  &.selected {
+    background: #e2eee5;
+    border-color: #84b592;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4c9264;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 600px) {
+  .template-options {
+    grid-template-columns: 1fr;
+  }
+
+  .template-section {
+    padding: 16px;
+  }
+}

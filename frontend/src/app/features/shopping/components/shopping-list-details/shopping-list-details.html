@@ -26,7 +26,7 @@
 
         <app-shopping-item-row
           [item]="item"
-          [disabled]="updatingItem() || addingItem() || loading()"
+          [disabled]="busy()"
           (itemPurchased)="itemPurchased.emit($event)"
           (itemRemoved)="itemRemoved.emit($event)"
         />
@@ -44,14 +44,20 @@
 
     <app-add-shopping-item-form
       [adding]="addingItem()"
-      [disabled]="loading() || updatingItem()"
+      [disabled]="busy()"
       (itemAdded)="itemAdded.emit($event)"
     />
-    
+
+    <app-template-shopping-input
+      [adding]="addingTemplate()"
+      [disabled]="busy()"
+      (templateAdded)="templateAdded.emit($event)"
+    />
+
     <app-shopping-assistant
       [listId]="list.id"
       [shoppingItems]="list.items"
-      [disabled]="loading() || addingItem() || updatingItem()"
+      [disabled]="busy()"
       (actionsExecuted)="assistantActionsExecuted.emit()"
     />
 

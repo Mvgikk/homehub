@@ -20,9 +20,11 @@
     [loading]="loading()"
     [addingItem]="addingItem()"
     [updatingItem]="updatingItem()"
+    [addingTemplate]="addingTemplate()"
     (itemAdded)="addItem($event)"
     (itemPurchased)="markItemAsPurchased($event)"
     (itemRemoved)="removeItem($event)"
+    (templateAdded)="addFromTemplate($event)"
     (assistantActionsExecuted)="loadLists()"
   />
 

@@ -1,0 +1,47 @@
+<section class="template-section">
+
+  <div class="template-header">
+    <h3>Add from template</h3>
+
+    <p class="muted">
+      Choose a predefined set of shopping items.
+    </p>
+  </div>
+
+  <div class="template-options">
+
+    @for (template of templates; track template.value) {
+
+      <button
+        type="button"
+        class="template-option"
+        [class.selected]="selectedTemplate() === template.value"
+        [attr.aria-pressed]="selectedTemplate() === template.value"
+        [disabled]="adding() || disabled()"
+        (click)="selectTemplate(template.value)"
+      >
+
+        <strong>{{ template.label }}</strong>
+
+        <span>{{ template.description }}</span>
+
+      </button>
+
+    }
+
+  </div>
+
+  <button
+    type="button"
+    class="primary-button"
+    [disabled]="
+      selectedTemplate() === null ||
+      adding() ||
+      disabled()
+    "
+    (click)="addTemplate()"
+  >
+    {{ adding() ? 'Adding...' : '+ Add template items' }}
+  </button>
+
+</section>

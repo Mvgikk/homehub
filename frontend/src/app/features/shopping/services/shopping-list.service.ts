@@ -7,6 +7,10 @@ import {
   AddShoppingItemRequest
 } from '../models/shopping-list.model';
 
+import {
+  AddFromTemplateRequest
+} from '../models/shopping-template.model';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -54,4 +58,16 @@ export class ShoppingListService {
       `${this.apiUrl}/${listId}/items/${itemId}`
     );
   }
+
+  addFromTemplate(
+    listId: number,
+    request: AddFromTemplateRequest
+  ): Observable<void> {
+
+    return this.http.post<void>(
+      `${this.apiUrl}/${listId}/items/from-template`,
+      request
+    );
+  }
+  
 }

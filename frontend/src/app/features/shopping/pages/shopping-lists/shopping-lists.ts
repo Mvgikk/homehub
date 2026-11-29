@@ -18,6 +18,10 @@ import { ShoppingListService } from '../../services/shopping-list.service';
 import { ShoppingListSidebar } from '../../components/shopping-list-sidebar/shopping-list-sidebar';
 import { ShoppingListDetails } from '../../components/shopping-list-details/shopping-list-details';
 
+import {
+  ShoppingTemplate
+} from '../../models/shopping-template.model';
+
 @Component({
   selector: 'app-shopping-lists',
   imports: [
@@ -39,6 +43,7 @@ export class ShoppingLists implements OnInit {
   readonly creating = signal(false);
   readonly addingItem = signal(false);
   readonly updatingItem = signal(false);
+  readonly addingTemplate = signal(false);
 
   readonly error = signal<string | null>(null);
 
@@ -46,6 +51,13 @@ export class ShoppingLists implements OnInit {
     this.shoppingLists().find(
       list => list.id === this.selectedListId()
     ) ?? null
+  );
+
+  readonly busy = computed(() =>
+    this.loading() ||
+    this.addingItem() ||
+    this.updatingItem() ||
+    this.addingTemplate()
   );
 
   ngOnInit(): void {
@@ -109,12 +121,7 @@ export class ShoppingLists implements OnInit {
   addItem(request: AddShoppingItemRequest): void {
     const listId = this.selectedListId();
 
-    if (
-      listId === null ||
-      this.addingItem() ||
-      this.updatingItem() ||
-      this.loading()
-    ) {
+    if (listId === null || this.busy()) {
       return;
     }
 
@@ -136,12 +143,7 @@ export class ShoppingLists implements OnInit {
   markItemAsPurchased(itemId: number): void {
     const listId = this.selectedListId();
 
-    if (
-      listId === null ||
-      this.updatingItem() ||
-      this.addingItem() ||
-      this.loading()
-    ) {
+    if (listId === null || this.busy()) {
       return;
     }
 
@@ -164,12 +166,7 @@ export class ShoppingLists implements OnInit {
   removeItem(itemId: number): void {
     const listId = this.selectedListId();
 
-    if (
-      listId === null ||
-      this.updatingItem() ||
-      this.addingItem() ||
-      this.loading()
-    ) {
+    if (listId === null || this.busy()) {
       return;
     }
 
@@ -185,6 +182,34 @@ export class ShoppingLists implements OnInit {
         },
         error: () => {
           this.error.set('Could not remove shopping item.');
+        }
+      });
+  }
+
+  addFromTemplate(template: ShoppingTemplate): void {
+
+    const listId = this.selectedListId();
+
+    if (listId === null || this.busy()) {
+      return;
+    }
+
+    this.addingTemplate.set(true);
+    this.error.set(null);
+
+    this.shoppingListService
+      .addFromTemplate(listId, { template })
+      .pipe(
+        finalize(() => this.addingTemplate.set(false))
+      )
+      .subscribe({
+        next: () => {
+          this.loadLists();
+        },
+        error: () => {
+          this.error.set(
+            'Could not add items from template.'
+          );
         }
       });
   }
