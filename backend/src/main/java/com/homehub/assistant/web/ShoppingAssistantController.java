@@ -17,12 +17,12 @@ import java.util.List;
 @RequestMapping("/api/shopping-lists/{listId}/assistant")
 public class ShoppingAssistantController {
 
-    private final ShoppingAssistantService service;
+    private final ShoppingAssistantService shoppingAssistantService;
 
     public ShoppingAssistantController(
-            ShoppingAssistantService service) {
+            ShoppingAssistantService shoppingAssistantService) {
 
-        this.service = service;
+        this.shoppingAssistantService = shoppingAssistantService;
     }
 
     @PostMapping("/interpret")
@@ -30,7 +30,7 @@ public class ShoppingAssistantController {
             @PathVariable Long listId,
             @Valid @RequestBody ShoppingAssistantRequest request) {
 
-        return service.interpret(
+        return shoppingAssistantService.interpret(
                 listId,
                 request.message()
         );
@@ -51,6 +51,6 @@ public class ShoppingAssistantController {
                         ))
                         .toList();
 
-        service.execute(listId, intents);
+        shoppingAssistantService.execute(listId, intents);
     }
 }

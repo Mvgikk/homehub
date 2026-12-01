@@ -13,21 +13,21 @@ import java.util.List;
 @Service
 public class ShoppingAssistantService {
 
-    private final ShoppingIntentService intentService;
-    private final ShoppingIntentResolver resolver;
-    private final ShoppingIntentCommandFactory commandFactory;
-    private final ShoppingCommandExecutor commandExecutor;
+    private final ShoppingIntentService shoppingIntentService;
+    private final ShoppingIntentResolver shoppingIntentResolver;
+    private final ShoppingIntentCommandFactory shoppingIntentCommandFactory;
+    private final ShoppingCommandExecutor shoppingCommandExecutor;
 
     public ShoppingAssistantService(
-            ShoppingIntentService intentService,
-            ShoppingIntentResolver resolver,
-            ShoppingIntentCommandFactory commandFactory,
-            ShoppingCommandExecutor commandExecutor) {
+            ShoppingIntentService shoppingIntentService,
+            ShoppingIntentResolver shoppingIntentResolver,
+            ShoppingIntentCommandFactory shoppingIntentCommandFactory,
+            ShoppingCommandExecutor shoppingCommandExecutor) {
 
-        this.intentService = intentService;
-        this.resolver = resolver;
-        this.commandFactory = commandFactory;
-        this.commandExecutor = commandExecutor;
+        this.shoppingIntentService = shoppingIntentService;
+        this.shoppingIntentResolver = shoppingIntentResolver;
+        this.shoppingIntentCommandFactory = shoppingIntentCommandFactory;
+        this.shoppingCommandExecutor = shoppingCommandExecutor;
     }
 
     public ResolvedShoppingIntents interpret(
@@ -35,11 +35,11 @@ public class ShoppingAssistantService {
             String message) {
 
         ParsedShoppingIntents parsed =
-                intentService.recognize(message);
+                shoppingIntentService.recognize(message);
 
         List<ResolvedShoppingIntent> resolved =
                 parsed.intents().stream()
-                        .map(intent -> resolver.resolve(
+                        .map(intent -> shoppingIntentResolver.resolve(
                                 listId,
                                 intent
                         ))
@@ -56,7 +56,7 @@ public class ShoppingAssistantService {
 
         List<ShoppingCommand> commands = intents.stream()
                 .flatMap(intent ->
-                        commandFactory.createCommands(
+                        shoppingIntentCommandFactory.createCommands(
                                 listId,
                                 intent.intent(),
                                 intent.items(),
@@ -65,7 +65,7 @@ public class ShoppingAssistantService {
                 )
                 .toList();
 
-        commandExecutor.executeAll(commands);
+        shoppingCommandExecutor.executeAll(commands);
     }
 
     private void validateIntents(
